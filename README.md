@@ -91,31 +91,11 @@ firebase deploy
 This deploys both the built app (Hosting) and the Firestore rules. Firebase
 will print your live URL (`https://<project-id>.web.app`).
 
-**Auto-deploy on every push** (set up once, then forget about it):
+Deploys are manual (`npm run build && firebase deploy`) — no CI auto-deploy is
+wired up, so pushing to `main` alone will not update the live site.
 
-This repo includes `.github/workflows/firebase-hosting-merge.yml` (deploys on
-every push to `main`) and `firebase-hosting-pull-request.yml` (deploys a
-preview for each PR). To turn these on, add the following as **GitHub repo
-secrets** (Settings → Secrets and variables → Actions → New repository secret):
-
-- The six `VITE_FIREBASE_*` values from your `.env` (same names, same values)
-- `FIREBASE_SERVICE_ACCOUNT` — a service account key with Firebase Hosting
-  deploy permission. The easiest way to generate this and wire it up
-  automatically is to run, from your machine:
-
-  ```bash
-  firebase init hosting:github
-  ```
-
-  This walks you through linking the GitHub repo, creates the service
-  account, and adds it as a secret for you (it may also add its own copies of
-  the workflow files — if so, just keep this repo's versions, which already
-  read the `VITE_FIREBASE_*` build-time secrets). Alternatively, create a
-  service account key manually in the Firebase console (Project settings →
-  Service accounts → Generate new private key) and paste the JSON in as the
-  `FIREBASE_SERVICE_ACCOUNT` secret yourself.
-
-Once the secrets are set, every push to `main` deploys automatically.
+**Live URL:** https://literary-lumineers.web.app
+**Firebase project:** `literary-lumineers`
 
 ## Adding it to an iPhone home screen
 
