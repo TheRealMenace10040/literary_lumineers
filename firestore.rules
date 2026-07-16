@@ -1,0 +1,41 @@
+rules_version = '2';
+
+// NOTE: this app has no login screen — anyone who opens it just picks a name.
+// These rules validate the *shape* of the data (so a stray bug or curious
+// visitor can't corrupt the list), but they cannot verify someone really is
+// "Dennis" or "Isabelle" since there's no server-side identity behind that
+// choice. That's an intentional tradeoff for a small private family app; if
+// this ever needs real access control, layer Firebase Auth on top and swap
+// these `isKnownUser` checks for `request.auth.token.name == user`.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isKnownUser(name) {
+      return name in ['Dennis', 'Isabelle'];
+    }
+
+    function isValidBook(data) {
+      return data.keys().hasAll(['title', 'author', 'addedBy', 'createdAt'])
+        && data.title is string && data.title.size() > 0 && data.title.size() < 200
+        && data.author is string && data.author.size() < 200
+        && isKnownUser(data.addedBy);
+    }
+
+    function isValidRating(data) {
+      return data.keys().hasAll(['stars', 'updatedAt'])
+        && data.stars is int && data.stars >= 1 && data.stars <= 5;
+    }
+
+    match /books/{bookId} {
+      allow read: if true;
+      allow create: if isValidBook(request.resource.data);
+      allow update: if isValidBook(request.resource.data);
+      allow delete: if true;
+
+      match /ratings/{user} {
+        allow read: if true;
+        allow write: if isKnownUser(user) && isValidRating(request.resource.data);
+        allow delete: if isKnownUser(user);
+      }
+    }
+  }
+}
